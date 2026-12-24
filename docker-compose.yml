@@ -1,0 +1,342 @@
+# =============================================================================
+# Hardened Magento Open Source 2.4.9 Stack (Docker Compose)
+# =============================================================================
+# Services:
+#   - nginx      : TLS termination, static/media (ro), rate limiting (ONLY published ports)
+#   - php-fpm    : Multi-stage non-root Magento PHP 8.5 FPM application
+#   - cron       : Dedicated non-root Magento cron runner (same image as php-fpm)
+#   - installer  : One-shot, idempotent Magento setup & compile job
+#   - mariadb    : MariaDB 12.3 (internal network only)
+#   - opensearch : OpenSearch 3.10.1 (internal network only)
+#   - valkey     : Valkey 9.2.2 cache + FPC + sessions (internal network only)
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # MariaDB 12.3 (recommended DB for Magento 2.4.9)
+  # ---------------------------------------------------------------------------
+  mariadb:
+    image: mariadb:12.3.4
+    restart: unless-stopped
+    user: "999:999"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-magento}
+      MARIADB_USER: ${DB_USER:-magento}
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets:
+      - db_password
+      - db_root_password
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./docker/mariadb/custom.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    networks:
+      - backend
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # OpenSearch 3.10.1 (required search engine for Magento 2.4.9)
+  # ---------------------------------------------------------------------------
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: ${OPENSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
+      bootstrap.memory_lock: "false"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    networks:
+      - backend
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  # ---------------------------------------------------------------------------
+  # Valkey 9.2.2 (cache db 0, page cache db 1, sessions db 2)
+  # ---------------------------------------------------------------------------
+  valkey:
+    image: valkey/valkey:9.2.2-alpine3.25
+    restart: unless-stopped
+    user: "999:999"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=999,gid=999
+    secrets:
+      - valkey_password
+    volumes:
+      - valkey_data:/data
+      - ./docker/valkey/valkey.conf:/etc/valkey/valkey.conf:ro
+    # Write runtime config with mode 0600 to tmpfs so password never appears in env or ps argv
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        cp /etc/valkey/valkey.conf /tmp/valkey-runtime.conf
+        printf '\nrequirepass %s\n' "$$(tr -d '\r\n' < /run/secrets/valkey_password)" >> /tmp/valkey-runtime.conf
+        exec valkey-server /tmp/valkey-runtime.conf
+    networks:
+      - backend
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(tr -d '\\r\\n' < /run/secrets/valkey_password)\" valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Automated, idempotent Magento installer (one-shot init job)
+  # ---------------------------------------------------------------------------
+  installer:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+      args:
+        MAGENTO_VERSION: ${MAGENTO_VERSION:-2.4.9}
+    image: ${PHP_IMAGE:-magento-php:2.4.9}
+    restart: "no"
+    user: "82:82"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m,uid=82,gid=82
+    entrypoint: ["/usr/local/bin/magento-install"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      ADMIN_FRONTNAME: ${ADMIN_FRONTNAME:-manage}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_FIRSTNAME: ${ADMIN_FIRSTNAME:-Store}
+      ADMIN_LASTNAME: ${ADMIN_LASTNAME:-Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      MAGE_LANGUAGE: ${MAGE_LANGUAGE:-en_US}
+      MAGE_CURRENCY: ${MAGE_CURRENCY:-USD}
+      MAGE_TIMEZONE: ${MAGE_TIMEZONE:-UTC}
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-magento}
+      DB_USER: ${DB_USER:-magento}
+      OPENSEARCH_HOST: opensearch
+      OPENSEARCH_PORT: "9200"
+      OPENSEARCH_INDEX_PREFIX: ${OPENSEARCH_INDEX_PREFIX:-magento2}
+      VALKEY_HOST: valkey
+      VALKEY_PORT: "6379"
+    secrets:
+      - db_password
+      - valkey_password
+      - admin_password
+    volumes:
+      - magento_app_etc:/var/www/html/app/etc
+      - magento_var:/var/www/html/var
+      - magento_generated:/var/www/html/generated
+      - magento_pub_media:/var/www/html/pub/media
+      - magento_pub_static:/var/www/html/pub/static
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - backend
+    mem_limit: 2048m
+
+  # ---------------------------------------------------------------------------
+  # Magento PHP-FPM 8.5 application container (non-root, read-only rootfs)
+  # ---------------------------------------------------------------------------
+  php-fpm:
+    image: ${PHP_IMAGE:-magento-php:2.4.9}
+    restart: unless-stopped
+    user: "82:82"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,uid=82,gid=82
+    volumes:
+      - magento_app_etc:/var/www/html/app/etc
+      - magento_var:/var/www/html/var
+      - magento_generated:/var/www/html/generated
+      - magento_pub_media:/var/www/html/pub/media
+      - magento_pub_static:/var/www/html/pub/static
+    depends_on:
+      installer:
+        condition: service_completed_successfully
+      mariadb:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/fpm-ping SCRIPT_FILENAME=/fpm-ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # Dedicated non-root Magento cron container (reuses the PHP-FPM image)
+  # ---------------------------------------------------------------------------
+  cron:
+    image: ${PHP_IMAGE:-magento-php:2.4.9}
+    restart: unless-stopped
+    user: "82:82"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,uid=82,gid=82
+    entrypoint: ["/usr/local/bin/magento-cron"]
+    environment:
+      CRON_INTERVAL_SECONDS: "60"
+    volumes:
+      - magento_app_etc:/var/www/html/app/etc
+      - magento_var:/var/www/html/var
+      - magento_generated:/var/www/html/generated
+      - magento_pub_media:/var/www/html/pub/media
+      - magento_pub_static:/var/www/html/pub/static
+    depends_on:
+      installer:
+        condition: service_completed_successfully
+      mariadb:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    networks:
+      - backend
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/cron-heartbeat && test $$(( $$(date +%s) - $$(cat /tmp/cron-heartbeat) )) -lt 180"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # Hardened non-root nginx 1.30.9 (ONLY service publishing host ports)
+  # ---------------------------------------------------------------------------
+  nginx:
+    build:
+      context: ./docker/nginx
+      dockerfile: Dockerfile
+    image: ${NGINX_IMAGE:-magento-nginx:1.30.9}
+    restart: unless-stopped
+    user: "101:101"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=101,gid=101
+      - /var/cache/nginx:rw,noexec,nosuid,size=64m,uid=101,gid=101
+      - /var/run:rw,noexec,nosuid,size=8m,uid=101,gid=101
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      ADMIN_FRONTNAME: ${ADMIN_FRONTNAME:-manage}
+    secrets:
+      - tls_cert
+      - tls_key
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
+    volumes:
+      # Only static & media directories are mounted, strictly read-only.
+      # No PHP source, app/etc/env.php, vendor/, or var/ exists inside nginx.
+      - magento_pub_static:/var/www/html/pub/static:ro
+      - magento_pub_media:/var/www/html/pub/media:ro
+    depends_on:
+      php-fpm:
+        condition: service_healthy
+    networks:
+      - frontend
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8443/nginx-health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  # Public-facing edge network: connects only nginx <-> php-fpm
+  frontend:
+    driver: bridge
+  # Strictly internal data network: NO outbound internet & unreachable from host/nginx
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  mariadb_data:
+  opensearch_data:
+  valkey_data:
+  magento_app_etc:
+  magento_var:
+  magento_generated:
+  magento_pub_media:
+  magento_pub_static:
+
+secrets:
+  db_root_password:
+    file: ./secrets/db_root_password.txt
+  db_password:
+    file: ./secrets/db_password.txt
+  valkey_password:
+    file: ./secrets/valkey_password.txt
+  admin_password:
+    file: ./secrets/admin_password.txt
+  tls_cert:
+    file: ./secrets/tls/tls.crt
+  tls_key:
+    file: ./secrets/tls/tls.key

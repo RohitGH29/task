@@ -1,0 +1,22 @@
+# Environment & secrets (NEVER commit real values)
+.env
+.env.*
+!.env.example
+secrets/
+auth.json
+*.key
+*.pem
+*.crt
+*.p12
+
+# Local candidate/environment files
+server-details.txt
+
+# OS / editor / logs
+.DS_Store
+*.log
+*.swp
+*.swo
+
+server-details.txt
+brief.pdf

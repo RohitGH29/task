@@ -1,0 +1,66 @@
+name: Build and Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  validate-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate Compose config with placeholder secrets
+        run: |
+          cp .env.example .env
+          ./scripts/init-secrets.sh
+          docker compose config --quiet
+
+      - name: Build PHP-FPM image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker/php
+          push: false
+          load: true
+          tags: magento-php:ci
+          cache-from: type=gha,scope=php
+          cache-to: type=gha,mode=max,scope=php
+
+      - name: Build nginx image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker/nginx
+          push: false
+          load: true
+          tags: magento-nginx:ci
+          cache-from: type=gha,scope=nginx
+          cache-to: type=gha,mode=max,scope=nginx
+
+      - name: Scan PHP-FPM image with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: magento-php:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Scan nginx image with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: magento-nginx:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

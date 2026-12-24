@@ -1,0 +1,17 @@
+**/.git
+**/.gitignore
+.env
+.env.*
+secrets/
+auth.json
+server-details.txt
+brief.pdf
+docs/
+scripts/
+.github/
+docker-compose.yml
+*.md
+*.key
+*.pem
+*.crt
+*.log

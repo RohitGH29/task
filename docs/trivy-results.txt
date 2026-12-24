@@ -1,0 +1,214 @@
+### BEFORE PATCH: magento-php:2.4.9 (HIGH,CRITICAL) ###
+
+Report Summary
+
+┌─────────────────────────────────────────────┬─────────────────┬─────────────────┬─────────┐
+│                   Target                    │      Type       │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ magento-php:2.4.9 (alpine 3.25.1)           │     alpine      │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/lib/web/hugerte/package.json   │    node-pkg     │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/vendor/composer/installed.json │ composer-vendor │       23        │    -    │
+└─────────────────────────────────────────────┴─────────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+var/www/html/vendor/composer/installed.json (composer-vendor)
+=============================================================
+Total: 23 (HIGH: 22, CRITICAL: 1)
+
+┌─────────────────────────┬─────────────────────┬──────────┬────────┬───────────────────┬────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────┐
+│         Library         │    Vulnerability    │ Severity │ Status │ Installed Version │                       Fixed Version                        │                            Title                             │
+├─────────────────────────┼─────────────────────┼──────────┼────────┼───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ composer/composer       │ CVE-2026-40176      │ HIGH     │ fixed  │ 2.9.5             │ 2.9.6, 2.2.27                                              │ composer: command injection via malicious Perforce           │
+│                         │                     │          │        │                   │                                                            │ repository definition                                        │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-40176                   │
+│                         ├─────────────────────┤          │        │                   │                                                            ├──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-40261      │          │        │                   │                                                            │ composer: command injection via malicious Perforce source    │
+│                         │                     │          │        │                   │                                                            │ reference/url                                                │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-40261                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-45793      │          │        │                   │ 1.10.28, 2.9.8, 2.2.28                                     │ composer/composer: Composer: Information disclosure of       │
+│                         │                     │          │        │                   │                                                            │ GitHub OAuth tokens via improper validation                  │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-45793                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-59948      │          │        │                   │ 2.10.2, 2.2.29                                             │ composer/composer: Composer: Arbitrary file write via        │
+│                         │                     │          │        │                   │                                                            │ crafted package name                                         │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-59948                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-84361      │          │        │                   │ 2.10.3, 2.2.30                                             │ composer: Composer: Arbitrary code execution via malicious   │
+│                         │                     │          │        │                   │                                                            │ Perforce source URL                                          │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-84361                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ guzzlehttp/guzzle       │ CVE-2026-69246      │          │        │ 7.10.0            │ 7.15.2, 8.0.1                                              │ Guzzle is an extensible PHP HTTP client. Prior to 7.15.2 and │
+│                         │                     │          │        │                   │                                                            │ 8.0.1,...                                                    │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-69246                   │
+├─────────────────────────┼─────────────────────┼──────────┤        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ mtdowling/jmespath.php  │ CVE-2026-54133      │ CRITICAL │        │ 2.8.0             │ 2.9.1                                                      │ CompilerRuntime code injection via unescaped function names  │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-54133                   │
+├─────────────────────────┼─────────────────────┼──────────┤        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ phpseclib/phpseclib     │ CVE-2026-32935      │ HIGH     │        │ 3.0.49            │ 3.0.50, 2.0.52, 1.0.27                                     │ phpseclib is a PHP secure communications library. Projects   │
+│                         │                     │          │        │                   │                                                            │ using versi ...                                              │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-32935                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-44167      │          │        │                   │ 1.0.29, 2.0.54, 3.0.52                                     │ phpseclib is a PHP secure communications library. Prior to   │
+│                         │                     │          │        │                   │                                                            │ 1.0.29, 2.0 ......                                           │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-44167                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/cache           │ CVE-2026-45073      │          │        │ v7.4.7            │ 4.0.0, 5.2.0, 7.2.0, 5.0.0, 5.4.0, 6.1.0, 6.4.40, 7.1.0,   │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │ 7.3.0, 7.4.0, 3.0.0, 5.1.0, 6.3.0, 8.0.12, 5.3.0, 5.4.52,  │ and a...                                                     │
+│                         │                     │          │        │                   │ 6.2.0, 6.4.0, 7.4.12                                       │ https://avd.aquasec.com/nvd/cve-2026-45073                   │
+├─────────────────────────┼─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/http-foundation │ CVE-2026-108082     │          │        │                   │ 6.1.0, 6.2.0, 6.3.0, 6.4.0, 7.3.0, 8.1.0, 8.1.7, 5.4.54,   │ symfony/http-foundation: symfony/http-foundation: Denial of  │
+│                         │                     │          │        │                   │ 6.4.46, 7.1.0, 7.2.0, 7.4.0, 7.4.19                        │ Service via crafted HTTP headers                             │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-108082                  │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-48736      │          │        │                   │ 7.4.0, 7.4.13, 8.0.13, 6.4.41, 7.1.0, 7.2.0, 7.3.0         │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │                                                            │ and a...                                                     │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-48736                   │
+├─────────────────────────┼─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/http-kernel     │ CVE-2026-45075      │          │        │                   │ 8.0.12, 7.4.12                                             │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │                                                            │ and a...                                                     │
+│                         │                     │          │        │                   │                                                            │ https://avd.aquasec.com/nvd/cve-2026-45075                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/mailer          │ CVE-2026-45068      │          │        │ v7.4.6            │ 3.0.0, 5.0.0, 5.3.0, 5.4.52, 6.2.0, 6.3.0, 6.4.0, 7.1.0,   │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │ 4.0.0, 7.2.0, 7.3.0, 7.4.0, 7.4.12, 8.0.12, 5.1.0, 5.2.0,  │ and a...                                                     │
+│                         │                     │          │        │                   │ 5.4.0, 6.1.0, 6.4.40                                       │ https://avd.aquasec.com/nvd/cve-2026-45068                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/mime            │ CVE-2026-45067      │          │        │ v7.4.7            │ 4.0.0, 5.4.52, 6.2.0, 6.3.0, 6.4.40, 7.2.0, 7.4.0, 8.0.12, │ ### Description `Symfony\Component\Mime\Address` is the      │
+│                         │                     │          │        │                   │ 5.2.0, 5.3.0, 7.3.0, 5.1.0, 6.4.0, 7.1.0, 3.0.0, 5.0.0,    │ value-object ...                                             │
+│                         │                     │          │        │                   │ 5.4.0, 6.1.0, 7.4.12                                       │ https://avd.aquasec.com/nvd/cve-2026-45067                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ symfony/yaml            │ CVE-2026-109413     │          │        │ v7.4.6            │ 6.3.0, 6.4.45, 8.1.0, 5.1.0, 5.3.0, 5.4.0, 7.2.0, 7.3.0,   │ symfony/yaml: symfony/yaml: Denial of Service via deeply     │
+│                         │                     │          │        │                   │ 7.4.0, 7.4.18, 8.1.6, 5.4.54, 6.4.0, 5.0.0, 6.1.0, 6.2.0,  │ nested inline collections                                    │
+│                         │                     │          │        │                   │ 7.1.0, 3.0.0, 4.0.0, 5.2.0                                 │ https://avd.aquasec.com/nvd/cve-2026-109413                  │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-45133      │          │        │                   │ 3.0.0, 5.0.0, 5.1.0, 5.3.0, 7.3.0, 7.4.0, 5.4.0, 6.4.40,   │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │ 7.2.0, 4.0.0, 5.2.0, 5.4.52, 6.3.0, 7.1.0, 6.1.0, 6.2.0,   │ and a...                                                     │
+│                         │                     │          │        │                   │ 6.4.0, 7.4.12, 8.0.12                                      │ https://avd.aquasec.com/nvd/cve-2026-45133                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-45304      │          │        │                   │ 5.2.0, 5.4.52, 6.2.0, 6.4.0, 7.2.0, 7.1.0, 3.0.0, 5.0.0,   │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │ 5.1.0, 6.1.0, 6.3.0, 6.4.40, 7.3.0, 5.4.0, 7.4.0, 7.4.12,  │ and a...                                                     │
+│                         │                     │          │        │                   │ 8.0.12, 4.0.0, 5.3.0                                       │ https://avd.aquasec.com/nvd/cve-2026-45304                   │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ CVE-2026-45305      │          │        │                   │ 6.4.40, 3.0.0, 5.4.52, 6.1.0, 6.3.0, 6.4.0, 7.4.0, 7.4.12, │ Symfony is a PHP framework for web and console applications  │
+│                         │                     │          │        │                   │ 4.0.0, 5.0.0, 5.2.0, 5.4.0, 7.2.0, 7.1.0, 5.1.0, 5.3.0,    │ and a...                                                     │
+│                         │                     │          │        │                   │ 6.2.0, 8.0.12, 7.3.0                                       │ https://avd.aquasec.com/nvd/cve-2026-45305                   │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ web-token/jwt-framework │ GHSA-3prj-6hqw-cm82 │          │        │ 4.1.3             │ 3.4.10, 4.0.7, 4.1.7                                       │ PHP JWT Library: PBES2-HS*+A*KW unwrap accepts an unbounded  │
+│                         │                     │          │        │                   │                                                            │ p2c iteration count, enabling...                             │
+│                         │                     │          │        │                   │                                                            │ https://github.com/advisories/GHSA-3prj-6hqw-cm82            │
+│                         ├─────────────────────┤          │        │                   │                                                            ├──────────────────────────────────────────────────────────────┤
+│                         │ GHSA-jc38-x7x8-2xc8 │          │        │                   │                                                            │ PHP JWT Framework: JWSVerifier uses algorithm from           │
+│                         │                     │          │        │                   │                                                            │ unprotected header, enabling algorithm confusion...          │
+│                         │                     │          │        │                   │                                                            │ https://github.com/advisories/GHSA-jc38-x7x8-2xc8            │
+├─────────────────────────┼─────────────────────┤          │        ├───────────────────┼────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ webonyx/graphql-php     │ GHSA-fc86-6rv6-2jpm │          │        │ v15.30.2          │ 15.32.2                                                    │ webonyx/graphql-php has quadratic validation cost in         │
+│                         │                     │          │        │                   │                                                            │ OverlappingFieldsCanBeMerged via inline fragments            │
+│                         │                     │          │        │                   │                                                            │ https://github.com/advisories/GHSA-fc86-6rv6-2jpm            │
+│                         ├─────────────────────┤          │        │                   ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                         │ GHSA-r7cg-qjjm-xhqq │          │        │                   │ 15.32.3                                                    │ webonyx/graphql-php has unbounded recursion in parser that   │
+│                         │                     │          │        │                   │                                                            │ causes stack overflow on crafted...                          │
+│                         │                     │          │        │                   │                                                            │ https://github.com/advisories/GHSA-r7cg-qjjm-xhqq            │
+└─────────────────────────┴─────────────────────┴──────────┴────────┴───────────────────┴────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────┘
+
+### AFTER PATCH: magento-php:2.4.9 (HIGH,CRITICAL) ###
+
+Report Summary
+
+┌─────────────────────────────────────────────┬─────────────────┬─────────────────┬─────────┐
+│                   Target                    │      Type       │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ magento-php:2.4.9 (alpine 3.25.1)           │     alpine      │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/lib/web/hugerte/package.json   │    node-pkg     │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/vendor/composer/installed.json │ composer-vendor │        0        │    -    │
+└─────────────────────────────────────────────┴─────────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+### AFTER PATCH: magento-php:2.4.9 (ALL SEVERITIES) ###
+
+Report Summary
+
+┌─────────────────────────────────────────────┬─────────────────┬─────────────────┬─────────┐
+│                   Target                    │      Type       │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ magento-php:2.4.9 (alpine 3.25.1)           │     alpine      │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/lib/web/hugerte/package.json   │    node-pkg     │        0        │    -    │
+├─────────────────────────────────────────────┼─────────────────┼─────────────────┼─────────┤
+│ var/www/html/vendor/composer/installed.json │ composer-vendor │        1        │    -    │
+└─────────────────────────────────────────────┴─────────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+var/www/html/vendor/composer/installed.json (composer-vendor)
+=============================================================
+Total: 1 (LOW: 1, MEDIUM: 0, HIGH: 0, CRITICAL: 0)
+
+┌──────────────────┬─────────────────┬──────────┬────────┬───────────────────┬───────────────┬───────────────────────────────────────────────────────────┐
+│     Library      │  Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                           Title                           │
+├──────────────────┼─────────────────┼──────────┼────────┼───────────────────┼───────────────┼───────────────────────────────────────────────────────────┤
+│ league/flysystem │ CVE-2026-102601 │ LOW      │ fixed  │ 3.32.0            │ 3.35.3        │ Flysystem is an open source file storage library for PHP. │
+│                  │                 │          │        │                   │               │ Prior to...                                               │
+│                  │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-102601               │
+└──────────────────┴─────────────────┴──────────┴────────┴───────────────────┴───────────────┴───────────────────────────────────────────────────────────┘
+
+### AFTER PATCH: magento-nginx:1.30.9 (HIGH,CRITICAL) ###
+
+Report Summary
+
+┌──────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                Target                │  Type  │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ magento-nginx:1.30.9 (alpine 3.24.4) │ alpine │        0        │    -    │
+└──────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+### UPSTREAM: valkey/valkey:9.2.2-alpine3.25 (HIGH,CRITICAL) ###
+
+Report Summary
+
+┌────────────────────────────────────────────────┬────────┬─────────────────┐
+│                     Target                     │  Type  │ Vulnerabilities │
+├────────────────────────────────────────────────┼────────┼─────────────────┤
+│ valkey/valkey:9.2.2-alpine3.25 (alpine 3.25.1) │ alpine │        0        │
+└────────────────────────────────────────────────┴────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+### UPSTREAM: mariadb:12.3.4 (summary) ###
+Severity: {'HIGH': 31, 'CRITICAL': 1} Top pkgs: [('stdlib', 30), ('login', 1), ('passwd', 1)]
+
+### UPSTREAM: opensearchproject/opensearch:3.10.1 (summary) ###
+Severity: {'HIGH': 10, 'CRITICAL': 2} Top pkgs: [('com.google.guava:guava', 6), ('org.apache.kafka:kafka-clients', 2), ('org.jline:jline-builtins', 2), ('expat', 1), ('io.jsonwebtoken:jjwt-impl', 1)]
+
+### LIVE VALKEY KEYSPACE ###
+# Keyspace
+db0:keys=942,expires=412,avg_ttl=208861322,keys_with_volatile_items=0
+db1:keys=14,expires=2,avg_ttl=86291118,keys_with_volatile_items=0
+db2:keys=2,expires=2,avg_ttl=1841206,keys_with_volatile_items=0
+
+### LIVE COMPOSE STATUS ###
+NAME                         IMAGE                                 COMMAND                  SERVICE      CREATED         STATUS                     PORTS
+magento-stack-cron-1         magento-php:2.4.9                     "/usr/local/bin/mage…"   cron         3 minutes ago   Up 2 minutes (healthy)     9000/tcp
+magento-stack-installer-1    magento-php:2.4.9                     "/usr/local/bin/mage…"   installer    3 minutes ago   Exited (0) 2 minutes ago   
+magento-stack-mariadb-1      mariadb:12.3.4                        "docker-entrypoint.s…"   mariadb      7 minutes ago   Up 7 minutes (healthy)     3306/tcp
+magento-stack-nginx-1        magento-nginx:1.30.9                  "/usr/local/bin/ngin…"   nginx        3 minutes ago   Up 2 minutes (healthy)     80/tcp, 0.0.0.0:80->8080/tcp, [::]:80->8080/tcp, 0.0.0.0:443->8443/tcp, [::]:443->8443/tcp
+magento-stack-opensearch-1   opensearchproject/opensearch:3.10.1   "./opensearch-docker…"   opensearch   7 minutes ago   Up 7 minutes (healthy)     9200/tcp, 9300/tcp, 9600/tcp, 9650/tcp
+magento-stack-php-fpm-1      magento-php:2.4.9                     "docker-php-entrypoi…"   php-fpm      3 minutes ago   Up 2 minutes (healthy)     9000/tcp
+magento-stack-valkey-1       valkey/valkey:9.2.2-alpine3.25        "tini -- docker-entr…"   valkey       7 minutes ago   Up 7 minutes (healthy)     6379/tcp
